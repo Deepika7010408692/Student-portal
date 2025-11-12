@@ -1,0 +1,126 @@
+import java.sql.*;
+import java.util.*;
+public class SmartStudentPortal {
+    static final String URL = "jdbc:mysql://localhost:3306/smartstudent_db";
+    static final String USER = "root";
+    static final String PASSWORD = "password"; // Change to your MySQL password
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int choice;
+        do {
+            System.out.println("\n=== SMART STUDENT PORTAL ===");
+            System.out.println("1. Add Student");
+            System.out.println("2. View All Students");
+            System.out.println("3. Update Student");
+            System.out.println("4. Delete Student");
+            System.out.println("5. Exit");
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1: addStudent(); break;
+                case 2: viewStudents(); break;
+                case 3: updateStudent(); break;
+                case 4: deleteStudent(); break;
+                case 5: System.out.println("Exiting... Thank you!"); break;
+                default: System.out.println("Invalid choice! Try again.");
+            }
+        } while (choice != 5);
+
+        sc.close();
+    }
+    public static Connection getConnection() throws Exception {
+        Class.forName("com.mysql.cj.jdbc.Driver");
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+    public static void addStudent() {
+        try (Scanner sc = new Scanner(System.in); Connection conn = getConnection()) {
+            System.out.print("Enter Name: ");
+            String name = sc.nextLine();
+            System.out.print("Enter Department: ");
+            String dept = sc.nextLine();
+            System.out.print("Enter Email: ");
+            String email = sc.nextLine();
+            System.out.print("Enter Mobile: ");
+            String mobile = sc.nextLine();
+
+            String query = "INSERT INTO students(name, department, email, mobile) VALUES (?, ?, ?, ?)";
+            PreparedStatement ps = conn.prepareStatement(query);
+            ps.setString(1, name);
+            ps.setString(2, dept);
+            ps.setString(3, email);
+            ps.setString(4, mobile);
+            ps.executeUpdate();
+
+            System.out.println("Student added successfully!");
+        } catch (Exception e) {
+            System.out.println("Error adding student: " + e.getMessage());
+        }
+    }
+    public static void viewStudents() {
+        try (Connection conn = getConnection()) {
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM students");
+            System.out.println("\n--- Student List ---");
+            while (rs.next()) {
+                System.out.println(
+                    "ID: " + rs.getInt("id") +
+                    " | Name: " + rs.getString("name") +
+                    " | Dept: " + rs.getString("department") +
+                    " | Email: " + rs.getString("email") +
+                    " | Mobile: " + rs.getString("mobile")
+                );
+            }
+        } catch (Exception e) {
+            System.out.println("Error viewing students: " + e.getMessage());
+        }
+    }
+    public static void updateStudent() {
+        try (Scanner sc = new Scanner(System.in); Connection conn = getConnection()) {
+            System.out.print("Enter Student ID to update: ");
+            int id = sc.nextInt(); sc.nextLine();
+            System.out.print("Enter New Name: ");
+            String name = sc.nextLine();
+            System.out.print("Enter New Department: ");
+            String dept = sc.nextLine();
+            System.out.print("Enter New Email: ");
+            String email = sc.nextLine();
+            System.out.print("Enter New Mobile: ");
+            String mobile = sc.nextLine();
+
+            String query = "UPDATE students SET name=?, department=?, email=?, mobile=? WHERE id=?";
+            PreparedStatement ps = conn.prepareStatement(query);
+            ps.setString(1, name);
+            ps.setString(2, dept);
+            ps.setString(3, email);
+            ps.setString(4, mobile);
+            ps.setInt(5, id);
+            int rows = ps.executeUpdate();
+
+            if (rows > 0)
+                System.out.println("tudent updated successfully!");
+            else
+                System.out.println("No student found with that ID.");
+        } catch (Exception e) {
+            System.out.println("Error updating student: " + e.getMessage());
+        }
+    }
+    public static void deleteStudent() {
+        try (Scanner sc = new Scanner(System.in); Connection conn = getConnection()) {
+            System.out.print("Enter Student ID to delete: ");
+            int id = sc.nextInt();
+            String query = "DELETE FROM students WHERE id=?";
+            PreparedStatement ps = conn.prepareStatement(query);
+            ps.setInt(1, id);
+            int rows = ps.executeUpdate();
+
+            if (rows > 0)
+                System.out.println("Student deleted successfully!");
+            else
+                System.out.println("No student found with that ID.");
+        } catch (Exception e) {
+            System.out.println("error deleting student: " + e.getMessage());
+        }
+    }
+}
